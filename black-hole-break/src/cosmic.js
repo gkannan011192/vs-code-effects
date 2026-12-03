@@ -267,7 +267,69 @@
     }
   };
 
-  const SPECS = { blackHole, wormhole, supernova };
+  // ======================================================== dipole
+  /*
+   * Two simultaneous opposite-polarity portals (warm amber-crimson vs cool
+   * cyan-violet). Each grain spirals into its nearest pole; on restore,
+   * grains spiral back out of both portals at once.
+   */
+  function dipolePoleOverlays(a, lvl, tag, warm) {
+    const s = lvl.size / 20;
+    const d = 2 * a.radius * s;
+    const sw = 2.2 * d;
+    const ang = warm ? lvl.angle * 15 : (360 - lvl.angle * 15) % 360;
+    const swirl = warm
+      ? `conic-gradient(from ${ang}deg, rgba(255,90,60,0) 0deg, rgba(255,145,70,0.9) 60deg, ` +
+        `rgba(255,230,185,0.95) 95deg, rgba(255,70,130,0.75) 160deg, rgba(255,90,60,0.05) 220deg, ` +
+        `rgba(255,175,90,0.65) 300deg, rgba(255,90,60,0) 360deg)`
+      : `conic-gradient(from ${ang}deg, rgba(70,140,255,0) 0deg, rgba(90,220,255,0.9) 60deg, ` +
+        `rgba(210,245,255,0.95) 95deg, rgba(145,95,255,0.75) 160deg, rgba(70,140,255,0.05) 220deg, ` +
+        `rgba(100,200,255,0.65) 300deg, rgba(70,140,255,0) 360deg)`;
+    const core = warm
+      ? `radial-gradient(circle, rgba(255,235,205,0.9) 0 7%, rgba(255,130,75,0.55) 15%, ` +
+        `#260910 27%, #14050a 54%, rgba(255,195,120,0.95) 63%, rgba(255,80,120,0.55) 71%, rgba(255,90,60,0) 81%)`
+      : `radial-gradient(circle, rgba(215,245,255,0.9) 0 7%, rgba(95,190,255,0.55) 15%, ` +
+        `#09142b 27%, #040916 54%, rgba(140,235,255,0.95) 63%, rgba(140,95,255,0.55) 71%, rgba(70,140,255,0) 81%)`;
+    const glow = warm ? 'rgba(255,120,80,0.38)' : 'rgba(95,180,255,0.38)';
+    return [
+      { key: `dp-w|${tag}|${a.col}|${a.line}|${a.radius}|${lvl.size}|${lvl.angle}`, line: a.line,
+        opts: before(orb(a.col, sw, sw, 6,
+          `background: ${swirl}; ` +
+          `-webkit-mask: radial-gradient(closest-side, transparent 0 34%, #000 46% 66%, transparent 100%); ` +
+          `mask: radial-gradient(closest-side, transparent 0 34%, #000 46% 66%, transparent 100%); ` +
+          `filter: blur(${fix(0.035 * sw)}lh) saturate(1.3)`)) },
+      { key: `dp-t|${tag}|${a.col}|${a.line}|${a.radius}|${lvl.size}`, line: a.line,
+        opts: { after: orb(a.col, d, d, 7,
+          `background: ${core}; box-shadow: 0 0 ${fix(0.45 * d)}lh ${fix(0.06 * d)}lh ${glow}`) } }
+    ];
+  }
+
+  const dipole = {
+    name: 'dipole',
+    multiAnchor: true,
+    DURATION: bh.DURATION,
+    TYPE_COUNT: bh.TYPE_COUNT,
+    GONE: bh.GONE,
+    FLASH: bh.FLASH,
+    profile: bh.TIMING,
+    anchors: wormholeAnchors,
+    anchorIndex: () => 0,
+    stageOptions: (i, ghost) => bh.stageOptions(i, ghost, 'dipole'),
+    overlays(t, anchors) {
+      const lvl = holeLevel(t);
+      if (!lvl) return [];
+      const out = dipolePoleOverlays(anchors[0], lvl, 'A', true);
+      if (anchors[1]) out.push(...dipolePoleOverlays(anchors[1], lvl, 'B', false));
+      return out;
+    },
+    flashLevel: bh.flashLevel,
+    flashOptions(level) {
+      const alpha = [0.14, 0.085, 0.045, 0.02][level];
+      return { isWholeLine: true, backgroundColor: `rgba(210, 190, 255, ${alpha})` };
+    }
+  };
+
+  const SPECS = { blackHole, wormhole, supernova, dipole };
   const EFFECTS = Object.keys(SPECS);
 
   return { SPECS, EFFECTS, SN, SN_PROFILE, coreSize, wormholeAnchors, getSpec: (name) => SPECS[name] || blackHole };

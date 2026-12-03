@@ -140,11 +140,11 @@
   function lineChunks(text, line, seed, tabSize, hole, profile = TIMING) {
     const P = profile;
     const minDist = P.minDist || 0;
+    const holes = Array.isArray(hole) ? hole : [hole];
     const out = [];
     const rand = mulberry32(Math.floor(hash2(line, 11, seed) * 4294967296));
     const n = text.length;
     const maxLen = n > 600 ? Math.ceil(n / 200) : 3;
-    const vy = clamp(line - hole.line, -VY_MAX, VY_MAX);
     let col = 0; // visual column
     let i = 0;
     while (i < n) {
@@ -160,7 +160,16 @@
       while (k < j) {
         const len = Math.min(j - k, 1 + Math.floor(rand() * maxLen));
         const vcol = col + (k - i);
-        let vx = clamp(Math.round(2 * (vcol + len / 2 - hole.col)), -VX_MAX, VX_MAX); // half-columns
+        const cx = vcol + len / 2;
+        let target = holes[0];
+        let bestDist = Infinity;
+        for (let h = 0; h < holes.length; h++) {
+          const cand = holes[h];
+          const d = Math.hypot(cx - cand.col, (line - cand.line) * LINE_IN_COLUMNS);
+          if (d < bestDist) { bestDist = d; target = cand; }
+        }
+        const vy = clamp(line - target.line, -VY_MAX, VY_MAX);
+        let vx = clamp(Math.round(2 * (cx - target.col)), -VX_MAX, VX_MAX); // half-columns
         let cvy = vy;
         const dist = Math.hypot(vx * 0.5, vy * LINE_IN_COLUMNS);
         const dn = Math.min(1, dist / 70);
@@ -257,7 +266,8 @@
   /** Colour of the falling grains: hot = orange (black hole), blue = blue shift (wormhole). */
   const PALETTES = {
     hot: { hue: -25, glow: '255,150,60', drainHue: 0 },
-    blue: { hue: 175, glow: '120,190,255', drainHue: 150 }
+    blue: { hue: 175, glow: '120,190,255', drainHue: 150 },
+    dipole: { hue: 245, glow: '215,175,255', drainHue: 220 }
   };
 
   function stageOptions(i, ghostOpacity, palette = 'hot') {

@@ -18,7 +18,7 @@
 <body>
 <div id="ed"></div>
 <div id="ui">
-  <select id="effect"><option value="blackHole">Black hole</option><option value="wormhole">Wormhole</option><option value="supernova">Supernova</option><option value="dust">Dust</option></select>
+  <select id="effect"><option value="blackHole">Black hole</option><option value="wormhole">Wormhole</option><option value="supernova">Supernova</option><option value="dipole">Dipole</option><option value="dust">Dust</option></select>
   <button id="play" class="primary">Play break</button>
   <input id="scrub" type="range" min="0" max="5" step="0.001" value="0" aria-label="Timeline">
   <span id="t">t = 0.000</span>
@@ -152,12 +152,13 @@ public final class StageRunner {
       cosmicState.set(effect, st);
     }
     const idx = Math.min(spec.anchorIndex(returning), st.anchors.length - 1);
-    const anchor = st.anchors[idx];
+    const target = spec.multiAnchor ? st.anchors : st.anchors[idx];
+    const scope = spec.multiAnchor ? 'm' : idx;
     const decs = [];
     for (let line = lo; line <= hi; line++) {
-      const key = idx + ':' + line;
+      const key = scope + ':' + line;
       let ch = st.cache.get(key);
-      if (!ch) { ch = B.lineChunks(model.getLineContent(line + 1), line, seed, TAB, anchor, spec.profile); st.cache.set(key, ch); }
+      if (!ch) { ch = B.lineChunks(model.getLineContent(line + 1), line, seed, TAB, target, spec.profile); st.cache.set(key, ch); }
       for (const c of ch) {
         const r = range(line, c.start, c.end);
         decs.push({ range: r, options: { inlineClassName: cls('x' + c.vx, B.vecXOptions(c.vx)) } });

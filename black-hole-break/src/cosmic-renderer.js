@@ -143,22 +143,23 @@ class CosmicRenderer {
         .map((a) => Object.assign({}, a, { line: Math.min(a.line, last) }));
     }
     const idx = Math.min(spec.anchorIndex(this.returning), entry.anchors.length - 1);
-    const anchor = entry.anchors[idx];
+    const target = spec.multiAnchor ? entry.anchors : entry.anchors[idx];
+    const scope = spec.multiAnchor ? 'm' : idx;
 
-    // grains for the window, relative to the active anchor
+    // grains for the window, relative to the active anchor(s)
     const lines = [];
     for (let line = lo; line <= hi; line++) {
-      const key = `${idx}:${line}`;
+      const key = `${scope}:${line}`;
       let chunks = entry.cache.get(key);
       if (!chunks) {
-        chunks = bh.lineChunks(doc.lineAt(line).text, line, this.seed, tab, anchor, spec.profile);
+        chunks = bh.lineChunks(doc.lineAt(line).text, line, this.seed, tab, target, spec.profile);
         entry.cache.set(key, chunks);
       }
       lines.push([line, chunks]);
     }
 
     // vector decorations: only when the window or the anchor changes
-    const winKey = `${idx}|${lo}:${hi}`;
+    const winKey = `${scope}|${lo}:${hi}`;
     if (winKey !== entry.winKey) {
       const groups = new Map();
       const push = (key, opts, range) => {

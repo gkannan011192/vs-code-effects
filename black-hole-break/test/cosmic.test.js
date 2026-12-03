@@ -88,6 +88,20 @@ test('supernova: grains near the core get a minimum push outward', () => {
   assert.match(spec.stageOptions(bh.DRAIN + 10, 0).textDecoration, /translate: calc\(\d/);
 });
 
+test('dipole: two simultaneous portals, grains route to nearest pole', () => {
+  const spec = cosmic.SPECS.dipole;
+  assert.strictEqual(spec.multiAnchor, true);
+  const anchors = spec.anchors(LINES, 0, 4, 1);
+  assert.strictEqual(anchors.length, 2);
+  const keys = spec.overlays(1, anchors, 0).map((o) => o.key).join();
+  assert.match(keys, /\|A\|/);
+  assert.match(keys, /\|B\|/);
+  const topChunks = bh.lineChunks(LINES[anchors[0].line], anchors[0].line, 5, 4, anchors, spec.profile);
+  const botChunks = bh.lineChunks(LINES[anchors[1].line], anchors[1].line, 5, 4, anchors, spec.profile);
+  assert.ok(topChunks.some((c) => c.vy === 0));
+  assert.ok(botChunks.some((c) => c.vy === 0));
+});
+
 test('supernova: core, then shock ring + star, then nebula', () => {
   const spec = cosmic.SPECS.supernova;
   const anchors = spec.anchors(LINES, 0, 4, 1);
