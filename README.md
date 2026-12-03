@@ -11,6 +11,8 @@ All effects are in one extension, [`black-hole-break`](black-hole-break). Select
 | Black hole (default) | `"blackHole"` | On a timer, the code spirals into a black hole. The hole collapses with a flash. The editor stays empty for a short eye rest. Then the code spirals back out. |
 | Wormhole | `"wormhole"` | The code spirals into a blue wormhole mouth (blue shift). After the rest, it spirals out of a second mouth in another part of the editor. |
 | Supernova | `"supernova"` | A star core forms and pulls the code in. Then it explodes: a flash, a shockwave, and the code blows outward, white-hot. A nebula fades away. On restore, the code implodes back. |
+| Dipole | `"dipole"` | Two opposite-polarity portals open at once (warm amber-crimson and cool cyan-indigo); each piece of code spirals into its nearest portal. On restore, the code spirals back out of both. |
+| Gravity pile | `"gravity"` | Code grains detach from the bottom up, tumble downward, bounce and pile at the bottom of the editor, then fade out. On restore, the pile rewinds back into place. |
 | Dust | `"dust"` | The code turns grey, breaks into dust and blows away. Then the dust flies back. |
 
 ![Black hole effect](black-hole-break/media/preview-blackhole.gif)
@@ -26,6 +28,20 @@ All effects are in one extension, [`black-hole-break`](black-hole-break). Select
 <summary>Supernova effect</summary>
 
 ![Supernova effect](black-hole-break/media/preview-supernova.gif)
+
+</details>
+
+<details>
+<summary>Dipole effect</summary>
+
+![Dipole effect](black-hole-break/media/preview-dipole.gif)
+
+</details>
+
+<details>
+<summary>Gravity pile effect</summary>
+
+![Gravity pile effect](black-hole-break/media/preview-gravity.gif)
 
 </details>
 
@@ -111,7 +127,7 @@ To change them, open **Settings** (`Cmd+,`) and search for `blackHoleBreak`, or 
 
 ```jsonc
 {
-  "blackHoleBreak.effect": "blackHole",          // "wormhole", "supernova" or "dust"
+  "blackHoleBreak.effect": "blackHole",          // "wormhole", "supernova", "dipole", "gravity" or "dust"
   "blackHoleBreak.holeScale": 1,                 // hole / star size x (0.5-3); it also grows with the editor height
   "blackHoleBreak.intervalMinutes": 10,          // active minutes between breaks
   "blackHoleBreak.restSeconds": 20,              // length of the empty-editor rest
@@ -135,6 +151,8 @@ All settings, the commands and the time model are in [`black-hole-break/README.m
 | `black-hole-break/src/blackhole.js` | Shared grain engine (vectors, timing, spiral stages) and the black hole look |
 | `black-hole-break/src/cosmic.js` | Effect specs: black hole, wormhole, supernova (pure logic, no `vscode`) |
 | `black-hole-break/src/cosmic-renderer.js` | VS Code decorations for any cosmic spec |
+| `black-hole-break/src/gravity.js` | Gravity pile effect: pure logic (no `vscode`) |
+| `black-hole-break/src/gravity-renderer.js` | Gravity pile effect: VS Code decorations |
 | `black-hole-break/src/core.js` | Dust effect: pure logic, and the schedule parser |
 | `black-hole-break/src/renderer.js` | Dust effect: VS Code decorations |
 | `black-hole-break/src/timeline.js`, `timer.js` | Animation clock, active-time counter |
@@ -151,14 +169,14 @@ The preview uses the Monaco editor (the editor inside VS Code) and the same deco
 ```bash
 cd preview
 npm install
-npm run serve            # opens preview/index.html: effect switch (4 effects), Play break, timeline slider
+npm run serve            # opens preview/index.html: effect switch (6 effects), Play break, timeline slider
 ```
 
 To record the GIFs again (needs Chrome or Chromium and `ffmpeg`):
 
 ```bash
 CHROME_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm run record:all
-# or one: record:blackhole, record:wormhole, record:supernova, record:dust
+# or one: record:blackhole, record:wormhole, record:supernova, record:dipole, record:gravity, record:dust
 ```
 
 ## How an effect works

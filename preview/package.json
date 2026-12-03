@@ -9,7 +9,8 @@
     "record:wormhole": "node record.mjs wormhole ../black-hole-break/media/preview-wormhole.gif",
     "record:supernova": "node record.mjs supernova ../black-hole-break/media/preview-supernova.gif",
     "record:dipole": "node record.mjs dipole ../black-hole-break/media/preview-dipole.gif",
-    "record:all": "npm run record:blackhole && npm run record:wormhole && npm run record:supernova && npm run record:dipole && npm run record:dust"
+    "record:gravity": "node record.mjs gravity ../black-hole-break/media/preview-gravity.gif",
+    "record:all": "npm run record:blackhole && npm run record:wormhole && npm run record:supernova && npm run record:dipole && npm run record:gravity && npm run record:dust"
   },
   "devDependencies": {
     "monaco-editor": "0.52.0",

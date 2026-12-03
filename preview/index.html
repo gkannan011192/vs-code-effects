@@ -18,7 +18,7 @@
 <body>
 <div id="ed"></div>
 <div id="ui">
-  <select id="effect"><option value="blackHole">Black hole</option><option value="wormhole">Wormhole</option><option value="supernova">Supernova</option><option value="dipole">Dipole</option><option value="dust">Dust</option></select>
+  <select id="effect"><option value="blackHole">Black hole</option><option value="wormhole">Wormhole</option><option value="supernova">Supernova</option><option value="dipole">Dipole</option><option value="gravity">Gravity pile</option><option value="dust">Dust</option></select>
   <button id="play" class="primary">Play break</button>
   <input id="scrub" type="range" min="0" max="5" step="0.001" value="0" aria-label="Timeline">
   <span id="t">t = 0.000</span>
@@ -26,6 +26,7 @@
 </div>
 
 <script src="../black-hole-break/src/core.js"></script>
+<script src="../black-hole-break/src/gravity.js"></script>
 <script src="../black-hole-break/src/blackhole.js"></script>
 <script src="../black-hole-break/src/cosmic.js"></script>
 <script src="node_modules/monaco-editor/min/vs/loader.js"></script>
@@ -41,7 +42,7 @@
  */
 require.config({ paths: { vs: 'node_modules/monaco-editor/min/vs' } });
 require(['vs/editor/editor.main'], function () {
-  const D = DustCore, B = BlackHoleCore, C = CosmicCore;
+  const D = DustCore, G = GravityCore, B = BlackHoleCore, C = CosmicCore;
   const params = new URLSearchParams(location.search);
 
   // ---------------------------------------------------------------- CSS classes
@@ -139,6 +140,28 @@ public final class StageRunner {
     return decs;
   }
 
+  // ---------------------------------------------------------------- gravity
+  const gravityCache = new Map();
+  let gravityFloor = -1;
+  function gravityDecorations(t, lo, hi) {
+    const floorLine = Math.max(lo, hi - 1);
+    if (floorLine !== gravityFloor) { gravityCache.clear(); gravityFloor = floorLine; }
+    const decs = [];
+    for (let line = lo; line <= hi; line++) {
+      let ch = gravityCache.get(line);
+      if (!ch) { ch = G.lineChunks(model.getLineContent(line + 1), line, seed, floorLine, lo); gravityCache.set(line, ch); }
+      for (const c of ch) {
+        const r = range(line, c.start, c.end);
+        decs.push({ range: r, options: { inlineClassName: cls('gy' + c.vy, G.vecYOptions(c.vy)) } });
+        const s = G.chunkState(c, t);
+        if (s >= 0) decs.push({ range: r, options: { inlineClassName: cls('grav' + s, G.stageOptions(s, 0)) } });
+      }
+    }
+    const fl = G.flashLevel(t);
+    if (fl >= 0) decs.push({ range: new monaco.Range(lo + 1, 1, hi + 1, 1), options: { isWholeLine: true, className: cls('gflash' + fl, G.flashOptions(fl)) } });
+    return decs;
+  }
+
   // ---------------------------------------------------------------- cosmic effects
   // Same steps as src/cosmic-renderer.js: vectors (--bh-x/--bh-y), stage, overlays.
   const cosmicState = new Map();   // effect -> { anchors, cache }
@@ -178,11 +201,15 @@ public final class StageRunner {
   }
 
   // ---------------------------------------------------------------- render(t)
-  const durationOf = (effect) => (effect === 'dust' ? D.DURATION : C.getSpec(effect).DURATION);
+  const durationOf = (effect) => (effect === 'dust' ? D.DURATION : effect === 'gravity' ? G.DURATION : C.getSpec(effect).DURATION);
   /** returning: true after the rest (wormhole: code comes out of mouth B). */
   function renderAt(effect, t, msg, returning) {
     const { lo, hi } = windowLines();
-    const decs = effect === 'dust' ? dustDecorations(t, lo, hi) : cosmicDecorations(effect, t, lo, hi, !!returning);
+    const decs = effect === 'dust'
+      ? dustDecorations(t, lo, hi)
+      : effect === 'gravity'
+        ? gravityDecorations(t, lo, hi)
+        : cosmicDecorations(effect, t, lo, hi, !!returning);
     if (msg) {
       const mid = Math.floor((lo + hi) / 2) + 1;
       decs.push({ range: new monaco.Range(mid, 1, mid, 1), options: { beforeContentClassName: msgClass(msg) } });

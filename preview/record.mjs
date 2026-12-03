@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
-const EFFECTS = ['blackHole', 'wormhole', 'supernova', 'dipole', 'dust'];
+const EFFECTS = ['blackHole', 'wormhole', 'supernova', 'dipole', 'gravity', 'dust'];
 const effect = EFFECTS.includes(process.argv[2]) ? process.argv[2] : 'blackHole';
 const out = path.resolve(process.argv[3] || `preview-${effect}.gif`);
 const FPS = 15;

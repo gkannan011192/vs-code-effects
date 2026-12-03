@@ -2,12 +2,12 @@
 
 A timed eye break for VS Code.
 
-After a set time of active work, the code in your editors falls into a black hole (default), goes through a wormhole, blows away in a supernova, or turns to dust.
+After a set time of active work, the code in your editors falls into a black hole (default), goes through a wormhole, blows away in a supernova, splits between two dipole portals, drops into a gravity pile, or turns to dust.
 The editor stays empty for a short rest. Then the animation plays backward and the code comes back.
 
 There is no key to push. The timer and the time filter start each break.
 
-Previews of the effects: `media/preview-blackhole.gif`, `media/preview-wormhole.gif`, `media/preview-supernova.gif` and `media/preview-dust.gif` in the [repository](https://github.com/gkannan011192/vs-code-effects).
+Previews of the effects: `media/preview-blackhole.gif`, `media/preview-wormhole.gif`, `media/preview-supernova.gif`, `media/preview-dipole.gif`, `media/preview-gravity.gif` and `media/preview-dust.gif` in the [repository](https://github.com/gkannan011192/vs-code-effects).
 
 ## Install
 
@@ -50,7 +50,7 @@ Outside the filter, the timer stops. It does not reset.
 
 | Setting | Default | Description |
 |---|---|---|
-| `blackHoleBreak.effect` | `blackHole` | `blackHole`, `wormhole`, `supernova` or `dust`. |
+| `blackHoleBreak.effect` | `blackHole` | `blackHole`, `wormhole`, `supernova`, `dipole`, `gravity` or `dust`. |
 | `blackHoleBreak.holeScale` | `1` | Size multiplier for the hole (black hole, wormhole) and the star (supernova), 0.5 to 3. The size also grows with the editor height. |
 | `blackHoleBreak.enabled` | `true` | Timer on or off. |
 | `blackHoleBreak.intervalMinutes` | `10` | Active minutes between breaks. |

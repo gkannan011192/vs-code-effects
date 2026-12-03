@@ -78,6 +78,7 @@
             "wormhole",
             "supernova",
             "dipole",
+            "gravity",
             "dust"
           ],
           "enumDescriptions": [
@@ -85,6 +86,7 @@
             "The code spirals into a blue wormhole mouth. After the rest, it spirals out of a second mouth in another part of the editor.",
             "A star core forms and pulls the code in, then explodes: a flash, a shockwave, and the code blows outward, white-hot. A nebula fades away. On restore, the code implodes back.",
             "Two opposite-polarity portals open at once; each piece of code spirals into its nearest portal. On restore, the code spirals back out of both.",
+            "Code grains detach from the bottom up, tumble downward, bounce and pile at the bottom of the editor, then rewind back into place.",
             "The code turns grey, breaks into dust and blows away. On restore, the dust flies back."
           ],
           "default": "blackHole",

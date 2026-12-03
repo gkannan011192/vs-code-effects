@@ -14,6 +14,7 @@ const core = require('./src/core');
 const { Timeline } = require('./src/timeline');
 const { BreakTimer } = require('./src/timer');
 const { DustRenderer } = require('./src/renderer');
+const { GravityRenderer } = require('./src/gravity-renderer');
 const { CosmicRenderer } = require('./src/cosmic-renderer');
 const cosmic = require('./src/cosmic');
 
@@ -47,7 +48,7 @@ function readConfig() {
     holeScale: Math.min(3, Math.max(0.5, c.get('holeScale', 1))),
     effect: (() => {
       const name = c.get('effect', 'blackHole');
-      return name === 'dust' || cosmic.EFFECTS.includes(name) ? name : 'blackHole';
+      return name === 'dust' || name === 'gravity' || cosmic.EFFECTS.includes(name) ? name : 'blackHole';
     })()
   };
 }
@@ -155,7 +156,9 @@ class DustBreak {
     if (this.renderer && this.renderer.kind !== this.cfg.effect) { this.renderer.dispose(); this.renderer = null; }
     if (!this.renderer) {
       const opts = { ghostOpacity: this.cfg.ghostOpacity, flash: this.cfg.flash, holeScale: this.cfg.holeScale };
-      this.renderer = this.cfg.effect === 'dust' ? new DustRenderer(opts) : new CosmicRenderer(this.cfg.effect, opts);
+      if (this.cfg.effect === 'dust') this.renderer = new DustRenderer(opts);
+      else if (this.cfg.effect === 'gravity') this.renderer = new GravityRenderer(opts);
+      else this.renderer = new CosmicRenderer(this.cfg.effect, opts);
     }
     const timeline = new Timeline(this.renderer.duration);
     timeline.speed = this.cfg.speed;
